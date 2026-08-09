@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Signal Hierarchy Schema",
+  "description": "Learned predictive signals for a role family based on historical hire outcomes",
+  "type": "object",
+  "required": ["role_family", "signals"],
+  "properties": {
+    "role_family": {
+      "type": "string",
+      "description": "Role family identifier (e.g., 'backend-engineer', 'product-manager')"
+    },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "sample_size": {
+      "type": "integer",
+      "description": "Number of hires this hierarchy is trained on"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Confidence in this hierarchy (higher n = higher confidence)"
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["signal_name", "predictive_power", "success_rate"],
+        "properties": {
+          "signal_name": { "type": "string" },
+          "description": { "type": "string" },
+          "category": { "enum": ["experience", "skill", "background", "behavior", "education"] },
+          "predictive_power": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "How strongly this signal predicts success"
+          },
+          "success_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "% of people with this signal who succeeded"
+          },
+          "failure_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "% of people with this signal who failed"
+          },
+          "sample_count": { "type": "integer" },
+          "examples": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Examples of candidates with this signal"
+          }
+        }
+      }
+    },
+    "weak_signals": {
+      "type": "array",
+      "description": "Signals industry says matter but your data shows they don't",
+      "items": {
+        "type": "object",
+        "properties": {
+          "signal_name": { "type": "string" },
+          "why_overrated": { "type": "string" },
+          "actual_correlation": { "type": "number" }
+        }
+      }
+    },
+    "risk_signals": {
+      "type": "array",
+      "description": "Signals that correlate with failure",
+      "items": {
+        "type": "object",
+        "required": ["signal_name", "failure_correlation"],
+        "properties": {
+          "signal_name": { "type": "string" },
+          "description": { "type": "string" },
+          "failure_correlation": { "type": "number", "minimum": 0, "maximum": 1 },
+          "examples": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "interaction_effects": {
+      "type": "array",
+      "description": "Signals that are stronger together",
+      "items": {
+        "type": "object",
+        "properties": {
+          "signals": { "type": "array", "items": { "type": "string" } },
+          "combined_predictive_power": { "type": "number" },
+          "why": { "type": "string" }
+        }
+      }
+    }
+  }
+}
