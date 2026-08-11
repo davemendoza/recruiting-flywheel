@@ -31,7 +31,7 @@ import os
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
 
@@ -41,6 +41,8 @@ from backend.skills_impl import (
     HiringManagerFeedbackLoop, BatchCohortAnalyzer, HiringVelocityAccelerator,
     OfferDynamicsCalculator
 )
+from backend.enrichment import CandidateEnricher
+from backend.cache_store import CacheStore
 
 load_dotenv()
 
@@ -151,10 +153,17 @@ def _parse_json(text: str, fallback):
 
 class HermesOrchestrator:
     def __init__(self, api_key: Optional[str] = None, mcp: Optional[RecruitingFlywheelMCP] = None):
-        self.client = anthropic.Anthropic(api_key=api_key or os.getenv("ANTHROPIC_API_KEY"))
+        self.api_key = api_key or os.getenv("ANTHROPIC_API_KEY")
+        self.client = anthropic.Anthropic(api_key=self.api_key)
         self.model = SONNET  # default / fallback model
         self.token_logger = TokenLogger()
         self.mcp = mcp or RecruitingFlywheelMCP()
+
+        # Enrich-once-cache-reuse: one real Claude call per unique
+        # candidate (CandidateEnricher), persisted to disk (CacheStore),
+        # read for free by every skill and pipeline step afterward.
+        self.cache = CacheStore()
+        self.enricher = CandidateEnricher(api_key=self.api_key, cache_store=self.cache)
 
         # Instantiate all 7 recruiting workflow skills
         self.hiring_motion_selector = HiringMotionSelector()
@@ -219,29 +228,29 @@ class HermesOrchestrator:
         model = self.route_model(reasoning_complexity)
         return self.call_claude(system_prompt, user_input, step_name, model=model, cache_evidence=cache_evidence)
 
-    # ------------------------------------------------------- step 0: evidence
+    # ------------------------------------------------------- step 0: enrichment
 
-    def gather_evidence(self, candidate: Dict) -> str:
-        """Gather candidate evidence once. Callers pass the returned string
-        back in as cache_evidence on every downstream call for this candidate
-        so the block is billed once and read from cache thereafter.
-
-        Passes the full candidate record (not just name) — title/company
-        anchor the model to the right person, github_handle/linkedin_url
-        give it concrete profiles to reason about instead of guessing from
-        a bare name, which is what "gather evidence" actually needs to be
-        grounded rather than fabricated.
+    def _enrich_and_cache(self, candidates: List[Dict]) -> Dict[str, Dict]:
+        """Enrich each candidate ONCE (cache-checked first) instead of an
+        inline Claude call per pipeline step. Replaces the old
+        gather_evidence() — same "call once, reuse everywhere" slot, but
+        the call now goes through CandidateEnricher/CacheStore so a repeat
+        candidate never re-triggers the API at all, even across runs.
+        Returns name -> enriched_profile for local reuse by every skill and
+        by step_2/step_3's prompt-cache evidence block.
         """
-        system_prompt = "You are gathering candidate evidence: papers, GitHub, patents, talks, org history."
-        user_input = (
-            f"Candidate: {candidate.get('name')}\n"
-            f"Title: {candidate.get('title')}\n"
-            f"Company: {candidate.get('company')}\n"
-            f"GitHub handle: {candidate.get('github_handle')}\n"
-            f"LinkedIn URL: {candidate.get('linkedin_url')}\n"
-            "Gather evidence. Respond with ONLY the JSON object — no analysis, no markdown, no commentary before or after it."
-        )
-        return self.call_claude(system_prompt, user_input, "step_0_evidence")
+        enriched: Dict[str, Dict] = {}
+        for candidate in candidates:
+            name = candidate.get("name", "")
+            cache_key = self.cache.make_key(name, candidate.get("company", ""), candidate.get("title", ""))
+            if self.cache.exists(cache_key):
+                profile = self.cache.get(cache_key)
+            else:
+                # enrich() persists to self.cache internally (same
+                # CacheStore instance) — no separate self.cache.set() here.
+                profile = self.enricher.enrich(candidate)
+            enriched[name] = profile
+        return enriched
 
     # -------------------------------------------------- step 1: batch runner
 
@@ -444,28 +453,50 @@ Learn which signals differentiate them."""
 
     def _apply_skills_to_candidates(self, candidates: List[Dict], role_title: str = "staff-ml-engineer",
                                      seniority: str = "mid", geography: str = "sf",
-                                     time_to_fill_goal_days: int = 60, current_pipeline_size: int = 5) -> None:
-        """Apply all 7 recruiting workflow skills to each candidate.
-        Stores results in candidate['skill_results'][skill_name]."""
+                                     time_to_fill_goal_days: int = 60, current_pipeline_size: int = 5,
+                                     enriched_profiles: Optional[Dict[str, Dict]] = None) -> None:
+        """Apply all 7 recruiting workflow skills to each candidate, local
+        and free — no Claude call in this method. Stores results in
+        candidate['skill_results'][skill_name].
+
+        enriched_profiles (name -> cached CandidateEnricher output, built
+        once per pipeline run by _enrich_and_cache) is passed through as an
+        extra kwarg on every skill call so a skill CAN read the deep
+        evidence base. The existing named kwargs (candidate_tier, market
+        data, etc.) that actually drive each skill's computation today are
+        left untouched — this only adds new data, it doesn't replace the
+        parameters the skills already key off.
+        """
+        enriched_profiles = enriched_profiles or {}
         for candidate in candidates:
             if "skill_results" not in candidate:
                 candidate["skill_results"] = {}
 
             candidate_tier = candidate.get("tier", "PASS")
+            enriched_profile = enriched_profiles.get(candidate.get("name"), {})
+            context = {
+                "role_title": role_title,
+                "seniority": seniority,
+                "geography": geography,
+                "time_to_fill_goal_days": time_to_fill_goal_days,
+                "current_pipeline_size": current_pipeline_size,
+            }
 
             # HiringMotionSelector
             candidate["skill_results"]["hiring_motion"] = self.hiring_motion_selector.process(
                 candidate_tier=candidate_tier,
                 urgency_days=time_to_fill_goal_days,
                 budget_dollars=100000,
-                seniority=seniority
+                seniority=seniority,
+                candidate=candidate, enriched_profile=enriched_profile, context=context,
             )
 
             # MarketIntelligenceScout
             candidate["skill_results"]["market_intelligence"] = self.market_intelligence_scout.process(
                 role_title=role_title,
                 seniority=seniority,
-                geography=geography
+                geography=geography,
+                candidate=candidate, enriched_profile=enriched_profile, context=context,
             )
 
             # InterviewGatePredictor
@@ -476,7 +507,8 @@ Learn which signals differentiate them."""
                     "warm_intro_path": 0.7 if candidate.get("linkedin_url") else 0.0,
                 },
                 role_requirements=["frontier_experience_required"] if candidate_tier in ["TIER_1", "STRONG"] else [],
-                past_outcomes=[]
+                past_outcomes=[],
+                candidate=candidate, enriched_profile=enriched_profile, context=context,
             )
 
             # HiringManagerFeedbackLoop (stores feedback template, not outcome)
@@ -492,7 +524,8 @@ Learn which signals differentiate them."""
                 market_rate_min=market_intel["market_rate"]["min"],
                 market_rate_max=market_intel["market_rate"]["max"],
                 role_criticality=0.8 if candidate_tier in ["TIER_1", "STRONG"] else 0.5,
-                interview_pass_probability=candidate["skill_results"]["interview_gates"]["overall_pass_probability"]
+                interview_pass_probability=candidate["skill_results"]["interview_gates"]["overall_pass_probability"],
+                candidate=candidate, enriched_profile=enriched_profile, context=context,
             )
 
             # HiringVelocityAccelerator
@@ -500,7 +533,8 @@ Learn which signals differentiate them."""
                 pipeline_stage="interview" if candidate_tier in ["TIER_1", "STRONG"] else "prospect",
                 time_to_fill_goal_days=time_to_fill_goal_days,
                 current_pipeline_size=current_pipeline_size,
-                role=role_title
+                role=role_title,
+                candidate=candidate, enriched_profile=enriched_profile, context=context,
             )
 
     def _apply_skills_to_cohort(self, candidates: List[Dict], roles: str = "staff-ml-engineer",
@@ -547,21 +581,25 @@ Learn which signals differentiate them."""
 
         tier_1_count = sum(1 for c in ranked[:5] if c.get("tier") == "TIER_1")
         if tier_1_count >= 5:
-            self._apply_skills_to_candidates(ranked[:5], role_title=role_family or "staff-ml-engineer", current_pipeline_size=len(candidates))
+            early_profiles = self._enrich_and_cache(ranked[:5]) if use_evidence_cache else {}
+            self._apply_skills_to_candidates(ranked[:5], role_title=role_family or "staff-ml-engineer",
+                                              current_pipeline_size=len(candidates), enriched_profiles=early_profiles)
             self._apply_skills_to_cohort(ranked[:5], roles=role_family or "staff-ml-engineer", past_hires=[])
             print("Early exit triggered: Top 5 all TIER_1")
             if role_family:
                 self._record_outcomes(ranked[:5], candidates, role_family)
             return {"early_exit": True, "candidates": ranked[:5]}
 
-        self._apply_skills_to_candidates(ranked, role_title=role_family or "staff-ml-engineer", current_pipeline_size=len(candidates))
-        cohort_analysis = self._apply_skills_to_cohort(ranked, roles=role_family or "staff-ml-engineer", past_hires=[])
-
         evidence_cache: Dict[str, str] = {}
+        enriched_profiles: Dict[str, Dict] = {}
         if use_evidence_cache:
-            print("Step 0: Gathering evidence for top-ranked candidates (cache once)...")
-            for candidate in ranked[:10]:
-                evidence_cache[candidate.get("name")] = self.gather_evidence(candidate)
+            print("Step 0: Enriching top-ranked candidates once (cached, reused by every skill below)...")
+            enriched_profiles = self._enrich_and_cache(ranked[:10])
+            evidence_cache = {name: json.dumps(profile) for name, profile in enriched_profiles.items()}
+
+        self._apply_skills_to_candidates(ranked, role_title=role_family or "staff-ml-engineer",
+                                          current_pipeline_size=len(candidates), enriched_profiles=enriched_profiles)
+        cohort_analysis = self._apply_skills_to_cohort(ranked, roles=role_family or "staff-ml-engineer", past_hires=[])
 
         variants = self.step_2_channel_variants(ranked, evidence_cache)
         narratives = self.step_3_narratives(ranked, evidence_cache)
@@ -597,10 +635,9 @@ Learn which signals differentiate them."""
 
         ranked = self.step_1_batch_runner(candidates, search_strategy, signal_hierarchy)
 
-        print("Step 0: Gathering evidence once for all roles (top-ranked candidates)...")
-        evidence_cache: Dict[str, str] = {}
-        for candidate in ranked[:30]:
-            evidence_cache[candidate.get("name")] = self.gather_evidence(candidate)
+        print("Step 0: Enriching once for all roles (top-ranked candidates, cached)...")
+        enriched_profiles = self._enrich_and_cache(ranked[:30])
+        evidence_cache: Dict[str, str] = {name: json.dumps(profile) for name, profile in enriched_profiles.items()}
 
         results_by_role: Dict[str, List[Dict]] = {}
 

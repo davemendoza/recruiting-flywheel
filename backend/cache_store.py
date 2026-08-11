@@ -6,6 +6,7 @@ Atomic writes (write-then-rename via tempfile) prevent partial/corrupt reads
 on interrupt. No external dependencies; pure file I/O + timestamps.
 """
 
+import hashlib
 import json
 import shutil
 from datetime import datetime
@@ -22,6 +23,18 @@ class CacheStore:
 
     def _file_path(self, key: str) -> Path:
         return self.cache_dir / f"{key}.json"
+
+    @staticmethod
+    def make_key(name: str, company: str, title: str) -> str:
+        """Identical scheme to enrichment.EnrichmentCache.make_key so a
+        CacheStore and an EnrichmentCache never disagree on a candidate's
+        key when used interchangeably as CandidateEnricher's cache_store."""
+        raw = "|".join(
+            (name or "").strip().lower().split()
+        ) + "|" + "|".join(
+            [(company or "").strip().lower(), (title or "").strip().lower()]
+        )
+        return hashlib.sha256(raw.encode()).hexdigest()
 
     def get(self, key: str) -> Optional[Dict]:
         """Retrieve cached enriched profile by key. Returns None if not found."""
