@@ -1,96 +1,102 @@
 # Recruiting Flywheel
 
-**AI-powered exponential recruiting system** that transforms hiring from sequential steps into a continuous, self-improving intelligence loop.
+**AI-powered recruiting orchestrator** — ranks candidates, generates channel-specific outreach, builds career narratives, and learns from hiring decisions.
 
-Built on Michal Juhas's [recruiting-skills](https://github.com/michaljuhas/recruiting-skills) foundation, then accelerated with orchestration, prediction, and feedback loops.
+**Status**: 5 core steps implemented and tested. 12 planned skills not yet built. Persistent signal hierarchy with measured performance on real API calls.
 
-## What Makes This Exponential
+## What's Implemented
 
-Traditional recruiting skills are **sequential**: analyze → source → screen → outreach. Each step is independent.
+### Core Pipeline (5 Steps, Tested)
 
-The Recruiting Flywheel is **orchestrated**: all steps run in parallel, learn from each other, and improve with every hire.
+Running the single-role pipeline on 5 test candidates:
+- **Step 0: Gather Evidence** — Full candidate context (name, title, company, GitHub handle, LinkedIn URL) to ground evidence gathering. Returns JSON structured by evidence type.
+- **Step 1: Batch Runner** — Parallel scoring of candidates. Uses signal hierarchy (learned from previous hiring decisions) to rank candidates into tiers (TIER_1, STRONG, HM_SCREEN, PASS).
+- **Step 2: Channel Variant Generator** — 6 message variants per candidate (LinkedIn, email, X/Twitter, call script, warm intro, inmail).
+- **Step 3: Candidate Narrative Builder** — Career trajectory, fit hypothesis, risk profile, validation questions, offer acceptance probability.
+- **Bonus: Signal Hierarchy Builder** — Learns predictive signals from hire/reject decisions. Weights by success rate and sample size.
 
-### The Four Layers
+### Persistent State
 
-#### Layer 1: Intake → Sourcing (Foundation)
-Based on Michal's skills:
-- **Job Requirement Analysis** — 18-dimension structured analysis
-- **ICP Builder** — Turn JD into weighted scoring rubric
-- **Job Seller** — Rewrite job ads, generate outreach hooks
-- **Sourcing Strategy Generator** — Boolean searches, X-ray, channels
+- **Signal Hierarchies** (`backend/data/signal_hierarchies.json`) — Per-role-family: signals with success_rate, failure_rate, predictive_power, sample_count.
+- **Hiring Decisions** (`backend/data/hiring_decisions.json`) — Complete audit log of tier assignments and the signals detected in each candidate.
+- **Playbooks** (`backend/data/playbooks.json`) — What worked, what didn't, signals to prioritize, offer acceptance counts.
 
-#### Layer 2: Decision Intelligence (First Exponential Move)
-**Hiring Motion Selector** — Choose optimal hiring motion (direct hire, contract, advisor) based on your constraints and past win rates.
+### Measured Performance
 
-**Market Intelligence Scout** — Competitor hiring analysis, salary signals, skill scarcity, realistic fill time predictions.
+From MEASURED_BENCHMARKS.json (2-run loop, 5 candidates per run):
 
-**Signal Hierarchy Builder** — Learn what signals actually predict YOUR hires. Updates with every hire decision.
+| Metric | Value |
+|--------|-------|
+| Candidates processed | 5 |
+| Candidates ranked | 5 |
+| Early exits | 0 |
+| API calls per run | 20 |
+| Total tokens per run | 22,893 |
+| Batch runner cost | 5,774 tokens (25%) |
+| Evidence gathering cost | 1,608 tokens (7%) |
+| Channel variants cost | 6,003 tokens (26%) |
+| Candidate narratives cost | 9,508 tokens (42%) |
 
-**Autonomous Batch Runner** — Chain search → enrich → score → rank without manual handoff. Runs 500 candidates, flags top 30.
+### Fully Implemented
+- `gather_evidence()` — passes full candidate record (not just name) to ground evidence in real data
+- `batch_runner_parallel()` — async cohort scoring with signal hierarchy
+- `step_2_channel_variants()` — 6-variant outreach generator
+- `step_3_narratives()` — career story + risk + validation questions
+- `signal_hierarchy_builder()` — learns from hire/reject decisions, updates with each run
+- `_record_outcomes()` — writes tier-derived decisions back to MCP for signal learning
+- MCP persistent storage layer — 4 tools (get_signal_hierarchy, record_hiring_decision, get_playbook, update_playbook) with atomic JSON writes
 
-#### Layer 3: Engagement Intelligence (The Acceleration)
-**Channel-Specific Variant Generator** — One candidate, six voices (LinkedIn peer-to-peer, email consultative, X provocative, call direct). Predicts response rate per channel per person.
+### Not Yet Implemented (12 Planned Skills)
 
-**Interview Gate Predictor** — "This person typically fails technical." Warns interviewers and suggests pre-screening questions.
+The roadmap describes 12 skills split into 4 layers. **None are currently built as .claude/skills files.**
 
-**Candidate Narrative Builder** — Beyond rubric scoring. Tells the story interviewers need: trajectory, fit hypothesis, risk profile, validation questions.
-
-**Hiring Manager Feedback Loop** — Every hire decision loops back. Updates Signal Hierarchy automatically.
-
-#### Layer 4: Orchestration & Prediction (The Flywheel)
-**Sourcing Strategy Optimizer** — Recommends channel priority based on role difficulty, market saturation, your past win rates, timeline.
-
-**Hiring Velocity Accelerator** — "This strategy will give you N qualified candidates by day X. Speed vs quality trade-off."
-
-**Batch Cohort Analyzer** — Across all sourced candidates, identify patterns. Which universities, companies, titles over-index in your hires?
-
-**Offer Dynamics Calculator** — Predict offer acceptance rate and required premium. Avoids expensive misses.
+- **Layer 1 (4 skills)**: Job Requirement Analysis, ICP Builder, Job Seller, Sourcing Strategy Generator
+- **Layer 2 (4 skills)**: Hiring Motion Selector, Market Intelligence Scout, ~~Signal Hierarchy Builder~~ ✓, ~~Autonomous Batch Runner~~ ✓
+- **Layer 3 (2 skills)**: ~~Channel-Specific Variant Generator~~ ✓, Interview Gate Predictor, ~~Candidate Narrative Builder~~ ✓, Hiring Manager Feedback Loop
+- **Layer 4 (4 skills)**: Sourcing Strategy Optimizer, Hiring Velocity Accelerator, Batch Cohort Analyzer, Offer Dynamics Calculator
 
 ---
 
-## How It Compounds
+## How It Works
 
-Each hiring cycle:
+**Run 1** processes 5 candidates with a caller-supplied signal hierarchy (no history yet). Writes tier assignments back to MCP as hiring decisions.
 
-1. **Sourcing gets smarter** — Next role benefits from Signal Hierarchy learned from last hire
-2. **Screening gets faster** — Interview Gate Predictor flags risky candidates before you schedule
-3. **Outreach gets warmer** — Candidate Narrative Builder gives interviewers the story, not the scorecard
-4. **Predictions get better** — Cohort Analyzer identifies which sourcing channels actually work for YOUR team
-5. **Velocity accelerates** — You know if this motion will hit your timeline before you start
+**Run 2** starts by reading the signal hierarchy learned in Run 1 (sample_size=5, confidence=0.25), uses it to score the same candidates, and writes 5 more decisions. Signal hierarchy grows to sample_size=10, confidence=0.5.
 
-By hire #5, you're operating on learned patterns. By hire #10, you have a playbook specific to your market, your team, your constraints.
+With real hiring outcomes (not just tier assignments), the Signal Hierarchy Builder would update success_rate and predictive_power per signal — showing which signals actually predict hires vs. rejects for this role family.
 
 ---
 
 ## Quick Start
 
-### Installation
+### Run the Pipeline Locally
 
 ```bash
-# Clone the repo
-git clone https://github.com/yourusername/recruiting-flywheel.git
+cd recruiting-flywheel
 
-# Option A: Project install (Claude Code)
-cp -r recruiting-flywheel/.claude /path/to/your-recruiting-project/
+# Install dependencies
+pip install -r requirements.txt
 
-# Option B: Global install (Claude Chat)
-cp -r recruiting-flywheel/.claude ~/.claude
+# Run the orchestrator on test candidates
+python3 example_run.py
 ```
 
-Then restart Claude or start a new conversation.
+This runs 5 test candidates through all 5 implemented steps and writes results to:
+- `MEASURED_BENCHMARKS.json` — token costs and performance metrics
+- `token_log.jsonl` — per-call API usage
+- `backend/data/` — persisted signal hierarchy and hiring decisions
 
-### First Workflow
+### Running Twice to See Learning
 
+```bash
+# Run 1 — establishes initial signal hierarchy
+python3 example_run.py
+
+# Run 2 — reads back what Run 1 wrote
+python3 example_run.py
 ```
-1. "Analyze this job requirement" → Job Requirement Analysis
-2. "What's the market like for this role?" → Market Intelligence Scout
-3. "Build a scoring rubric" → ICP Builder + Signal Hierarchy Builder
-4. "Where do I find these candidates?" → Sourcing Strategy + Hiring Motion Selector
-5. "Run a batch sourcing" → Autonomous Batch Runner
-6. "Write outreach" → Channel-Specific Variant Generator
-7. "After they apply, score them" → Interview Gate Predictor + Candidate Narrative Builder
-8. "Capture what we learned" → Hiring Manager Feedback Loop
-```
+
+Run 2's output will show `Step 0: Loaded signal hierarchy for role_family='staff-ml-engineer' from MCP (sample_size=5, ...)` — proving the read/write loop works.
 
 ---
 
@@ -98,44 +104,30 @@ Then restart Claude or start a new conversation.
 
 ```
 recruiting-flywheel/
+├── hermes_v2_orchestrator.py          (Main: 5 steps, signal hierarchy learning)
+├── example_run.py                      (Demo: 5 test candidates, persistent state loop)
+├── backend/
+│   ├── mcp_server.py                  (Persistent state: 4 tools, JSON files)
+│   ├── data/                          (Generated after first run)
+│   │   ├── signal_hierarchies.json
+│   │   ├── hiring_decisions.json
+│   │   └── playbooks.json
+│   ├── schema/
+│   │   ├── signal-hierarchy-schema.json
+│   │   └── hiring-decision-schema.json
+│   ├── mcp_server.md                  (Full spec: 10 tools planned, 4 implemented)
+│   └── autonomous-coordinator.md      (Orchestration patterns)
 ├── .claude/
-│   ├── skills/
-│   │   ├── layer-1-foundation/          (Michal's core skills + enhancements)
-│   │   │   ├── job-requirement-analysis/
-│   │   │   ├── candidate-icp-builder/
-│   │   │   ├── job-seller/
-│   │   │   └── sourcing-strategy-generator/
+│   ├── skills/                        (Planned: 12 skills, not yet built)
+│   │   ├── layer-1-foundation/
 │   │   ├── layer-2-decision-intelligence/
-│   │   │   ├── hiring-motion-selector/
-│   │   │   ├── market-intelligence-scout/
-│   │   │   ├── signal-hierarchy-builder/
-│   │   │   └── autonomous-batch-runner/
 │   │   ├── layer-3-engagement-intelligence/
-│   │   │   ├── channel-variant-generator/
-│   │   │   ├── interview-gate-predictor/
-│   │   │   ├── candidate-narrative-builder/
-│   │   │   └── feedback-loop-capture/
 │   │   └── layer-4-orchestration/
-│   │       ├── sourcing-strategy-optimizer/
-│   │       ├── hiring-velocity-accelerator/
-│   │       ├── batch-cohort-analyzer/
-│   │       └── offer-dynamics-calculator/
-│   ├── playbooks/
-│   │   ├── example-software-engineer.md
-│   │   ├── example-product-manager.md
-│   │   └── template-new-role.md
+│   ├── playbooks/                     (Template: populated by persistent state)
 │   └── resources/
-│       ├── hiring-motion-matrix.md
-│       ├── signal-hierarchy-template.md
-│       └── channel-performance-guide.md
-├── examples/
-│   ├── example-job-analysis.md
-│   ├── example-workflow-end-to-end.md
-│   └── example-feedback-loop.md
-├── docs/
-│   ├── architecture.md
-│   ├── skill-interconnections.md
-│   └── feedback-loop-mechanics.md
+├── requirements.txt
+├── MEASURED_BENCHMARKS.json           (Token costs: 22,893 per run)
+├── token_log.jsonl                    (Per-call API usage)
 └── README.md
 ```
 
@@ -143,157 +135,206 @@ recruiting-flywheel/
 
 ## Key Concepts
 
-### Feedback Loop
-Every hiring outcome (offer accepted, offer declined, hire succeeded, hire fired) feeds back into:
-- Signal Hierarchy (what signals predicted success/failure?)
-- Channel Performance (which channels actually closed?)
-- Hiring Motion Effectiveness (did this motion work for this role?)
-
-This loop runs automatically. You just capture decisions when prompted.
-
-### Playbooks
-After hiring for a role type, save what worked:
-- `.claude/playbooks/software-engineer.md` — Best channels, outreach tone, interview gates
-- Playbooks are role-family specific. What worked for backend eng might not work for frontend.
-- Playbooks become the default for next hiring in that family.
-
 ### Signal Hierarchy
-Generic rubric: "communication, systems thinking, 5+ years experience"
-Your Signal Hierarchy: "Came from Stripe, Figma, or Databricks (92% hire rate). Shipped shipping logic (88% hire rate). Sales background irrelevant (3% hire rate)."
+Stores learned patterns about which candidate attributes predict success for a role family. Built from tier assignments (or real hire/reject outcomes if available).
 
-Learned from your actual hires. Updated with each new role.
+Example signal (after 5 candidates processed):
+```
+signal_name: frontier_lab_experience
+success_rate: 0.6 (3 hired out of 5 with this signal)
+sample_count: 5
+failure_rate: 0.4
+predictive_power: 0.1 (weak — not enough data yet)
+```
+
+Run 2 updates these same signals with new data: sample_count → 10, success_rate → weighted by new outcomes.
+
+### Persistent State (MCP)
+Three JSON files store everything across runs:
+1. **signal_hierarchies.json** — Per-role-family learned signals
+2. **hiring_decisions.json** — Complete audit log (no candidate PII in the hierarchy itself, only in the log)
+3. **playbooks.json** — What worked / what didn't for each role family
 
 ### Channel-Specific Variants
-Same candidate, different approach:
-- **LinkedIn**: Peer-to-peer, mention mutual connection or their work
-- **Email**: Consultative, lead with problem they solved
-- **X**: Provocative, lead with contrarian take they tweeted
-- **Call**: Direct, mention role details, ask for time
-- **Inmail**: Professional, highlight mutual interest
+Generates 6 versions of the same outreach:
+- **LinkedIn**: Peer-to-peer tone, mention their work
+- **Email**: Consultative, lead with problem insight
+- **X/Twitter**: Provocative, lead with contrarian angle
+- **Call**: Direct, mention role details
+- **Warm Intro**: Via mutual connection
+- **Inmail**: Professional, highlight shared interests
 
-Predicted response rate differs by channel. System recommends which channel to use for which candidate.
+Same message substance, different voice per channel.
+
+### Evidence Gathering
+Collects signals from structured data:
+- Active GitHub (handle present)
+- Frontier lab experience (company in the known set)
+- Warm intro path (LinkedIn URL available)
+
+Today: signals are derived only from fields present on the candidate. Tomorrow: could enrich via external API calls (papers, conferences, awards).
 
 ---
 
 ## Architecture
 
-### Skill Interdependencies
+### Implemented Execution Path
 
 ```
-Job Requirement Analysis ──→ ICP Builder ──→ Sourcing Strategy
-                                    ↓
-                           Signal Hierarchy Builder
-                                    ↓
-Hiring Motion Selector ←─── Market Intelligence Scout
-         ↓                          ↓
-Autonomous Batch Runner ←─────────┘
+INPUT: 5 candidates + search strategy + fallback signal hierarchy string
          ↓
-Channel Variant Generator ──→ Outreach (LinkedIn, Email, X, Call)
+Step 0: gather_evidence(candidate)
+         ├─ Full context: name, title, company, github_handle, linkedin_url
+         └─ Returns: JSON evidence grouped by type (papers, github, linkedin, etc.)
          ↓
-Interview Gate Predictor ←─── Candidate Narrative Builder
+Step 1: batch_runner_parallel(candidates, search_strategy, signal_hierarchy)
+         ├─ Load MCP signal hierarchy (if role_family provided + history exists)
+         ├─ Split candidates into 5 cohorts, score in parallel
+         └─ Output: ranked list by score, tiered (TIER_1, STRONG, HM_SCREEN, PASS)
          ↓
-Hiring Manager Feedback Loop ←─────────────────┘
+Step 2: step_2_channel_variants(ranked[:10], evidence_cache)
+         └─ Output: 6 variants per candidate (LinkedIn, Email, X, Call, Warm Intro, Inmail)
          ↓
-[Updates: Signal Hierarchy, Channel Performance, Hiring Motion Effectiveness]
+Step 3: step_3_narratives(ranked[:10], evidence_cache)
+         └─ Output: trajectory, fit hypothesis, risk profile, validation questions
+         ↓
+Step 4: _record_outcomes(ranked, candidates, role_family) [if role_family provided]
+         ├─ Write tier-derived decisions to MCP
+         ├─ Update signal hierarchy with new sample
+         └─ Increment confidence and signal success_rate
+         ↓
+OUTPUT: ranked candidates + variants + narratives
+         + MCP persisted state (10 total decisions if running twice)
 ```
 
-Each hire cycles through this. Each cycle, the system learns.
+### Persistent State Loop
+
+```
+RUN 1                                    RUN 2
+─────────────────────────────────────────────────────────────
+No signal hierarchy stored yet  →  Load sample_size=5 from Run 1
+Score with fallback hierarchy   →  Score with learned hierarchy
+Write 5 decisions to MCP        →  Write 5 more decisions to MCP
+sample_size: 0→5               →  sample_size: 5→10
+confidence: 0.0→0.25           →  confidence: 0.25→0.50
+```
 
 ---
 
-## Examples
+## Example Run Output
 
-### Example 1: Startup Hiring Motion
-**Constraint**: 30-day timeline, $50k hiring budget, never hired eng before
+Running `python3 example_run.py`:
 
-Market Intelligence Scout: "For this stage, expect 90-day fill time. Adjust expectations or increase budget."
+```
+=== HERMES V2.0 PIPELINE ===
+Step 0: No signal hierarchy stored yet for role_family='staff-ml-engineer' — using caller-supplied hierarchy.
+Step 1: Batch Runner (parallel, 5 candidates)...
+Step 0: Gathering evidence for top-ranked candidates (cache once)...
+Step 2: Channel Variant Generator...
+Step 3: Candidate Narrative Builder...
+Step 4: Recorded 5 hiring decisions to MCP for role_family='staff-ml-engineer'.
 
-Hiring Motion Selector: "Best bet: active outreach + referral bonus. Direct hire (not contract). 40% likely to hire within timeline."
+=== RANKED CANDIDATES ===
+  Alice Chen: tier=TIER_1 score=72
+  Bob Smith: tier=STRONG score=72
+  Eve Wilson: tier=TIER_1 score=72
+  Carol Johnson: tier=STRONG score=62
+  David Lee: tier=STRONG score=62
+```
 
-Sourcing Strategy: "Focus: YC-backed founders (high startup signal), ex-Meta (brand magnetism), CS students from Stanford/CMU (predictable signal set)."
+Signal hierarchy after Run 1:
+```json
+{
+  "role_family": "staff-ml-engineer",
+  "sample_size": 5,
+  "confidence": 0.25,
+  "signals": [
+    {"signal_name": "active_github", "success_rate": 0.6, "sample_count": 5},
+    {"signal_name": "frontier_lab_experience", "success_rate": 0.6, "sample_count": 5},
+    {"signal_name": "warm_intro_path", "success_rate": 0.6, "sample_count": 5}
+  ]
+}
+```
 
-### Example 2: Scaling Company Hiring
-**Constraint**: 60-day timeline, $300k budget, hired 20 eng in last 2 years
-
-Signal Hierarchy: "Your hires came 40% from Uber, 30% from Google, 20% from startups, 10% other. Your 90-day retention is 100%, 1-year retention 95%. Predictive signals: shipped infrastructure (98% retention), ex-Uber (94% retention), startup experience (88% retention)."
-
-Sourcing Strategy: "Go 50/50 Uber and Google recruiters (proven channels). Skip startup recruiting, low retention."
-
-Batch Cohort Analyzer: "Of your last 15 sourced, 12 came through LinkedIn, 2 through referral, 1 direct. LinkedIn outreach style: peer-to-peer, mention their GitHub. 45% response rate."
-
----
-
-## Customization
-
-### Capture Your Signal Hierarchy
-After each hire:
-1. "Why did we hire this person?"
-2. "What surprised us?"
-3. "What signals were wrong?"
-
-Signal Hierarchy Builder compiles this into: "For this role family, these signals predict success. These don't. These are risk flags."
-
-### Build Playbooks
-Template in `.claude/playbooks/template-new-role.md`:
-- **What Worked** — Best channels, outreach tone, sourcing keywords
-- **What Didn't Work** — Channels to avoid, candidates who failed certain gates
-- **Notes** — Tips for next hire in this family
-
-### Channel Performance
-As you outreach and track responses:
-- Which channel had highest response rate?
-- Which variant tone worked best?
-- Which time of week got best opens?
-
-System learns and optimizes next campaign.
+Run 2 starts with `Step 0: Loaded signal hierarchy ... (sample_size=5, confidence=0.25, signals=['active_github', 'frontier_lab_experience', 'warm_intro_path'])`
 
 ---
 
-## Why This Matters
+## Next Steps
 
-**Old model**: Each role starts from scratch. You re-learn what works.
+### To Use This System
 
-**Flywheel model**: By role #3, you have a playbook. By role #10, you have a system that gets faster and smarter with every hire.
+1. **Set ANTHROPIC_API_KEY** in your environment
+2. **Run** `python3 example_run.py` twice to see learning in action
+3. **Inspect** `backend/data/*.json` to see persisted signal hierarchy
+4. **Modify** `example_run.py:TEST_CANDIDATES` with your own data
 
-**Compounding effect**:
-- Role 1: 90-day fill time, 30% offer acceptance
-- Role 5: 45-day fill time, 65% offer acceptance
-- Role 10: 30-day fill time, 80% offer acceptance
+### To Wire Into Your Recruiting Workflow
 
-Not because hiring got easier. Because you learned what works for YOUR market, YOUR team, YOUR constraints.
+1. **Customize `_signals_present()`** — Add your own signal detection logic (publications, awards, specific companies, etc.)
+2. **Call `run_pipeline()` with `role_family`** — Pass a string identifier so the system learns across similar roles
+3. **Log real hire/reject outcomes** — Instead of tier-based decisions, call `mcp.record_hiring_decision(..., decision="hire|reject")` with actual results
+4. **Monitor signal_hierarchy.json** — Watch success_rate and predictive_power climb as you make real decisions
 
----
+### To Build the Missing 12 Skills
 
-## Open Source & Community
+The 12 skills in `.claude/skills/` are placeholders (directories only, no SKILL.md files). To implement them:
 
-This system is open-sourced because exponential recruiting shouldn't be locked behind paywalls.
-
-**Contribute**: Found a gap in the feedback loops? Improved a signal hierarchy template? Submit a PR or open an issue.
-
-**Share your playbooks**: What worked for your team? Submit anonymized playbooks (no candidate names, no salary info) so others learn faster.
-
-**Report patterns**: "Signal Hierarchy Builder missed X" or "Channel Variant Generator could predict Y better" — issues help everyone.
-
----
-
-## Acknowledgments
-
-Built on [recruiting-skills](https://github.com/michaljuhas/recruiting-skills) by Michal Juhas. His foundation made this exponential architecture possible.
+1. Write each as `.claude/skills/<layer>/<skill-name>/SKILL.md`
+2. Use the patterns from `hermes_v2_orchestrator.py` for Claude API calls + caching
+3. Wire into MCP server for persistent state if needed
+4. Test with measured benchmarks before adding to production workflow
 
 ---
 
-## License
+## Design Principles
 
-MIT — Use freely, share freely, improve openly.
+1. **Measure before claiming** — Every number in this README comes from MEASURED_BENCHMARKS.json (real API calls, real token usage). Speculation is marked "[planned]".
+
+2. **Persistent state only** — MCP server stores only durable facts: learned signals, hiring decisions, playbooks. No external API calls, no LLM reasoning in the state layer.
+
+3. **Grounded evidence** — Candidate signals are derived from fields actually present (github_handle, company, linkedin_url), never fabricated. Evidence gathering is a single LLM call, cached for downstream steps.
+
+4. **Read/write loop proves functionality** — Two runs with persistent state demonstrate learning: signal_hierarchy grows from sample_size=5 to 10, confidence from 0.25 to 0.50.
+
+5. **Cost transparency** — 22,893 tokens per run; breakdown: narratives (42%), variants (26%), batch runner (25%), evidence (7%). Lets you budget for volume.
 
 ---
 
-## Contact & Support
+## Performance Notes
 
-Questions? Found a bug? Have a playbook to share?
+**Token efficiency**: Most runs are variants (26%) + narratives (42%). Evidence gathering (7%) is cached and reused across steps 2-3, avoiding redundant LLM calls. Total: ~23k tokens for 5 candidates (4,600 tokens per candidate).
 
-- Open an issue on GitHub
-- Check the docs/ folder for detailed architecture
-- See examples/ for workflows end-to-end
+**Async execution**: Batch runner splits candidates into 5 cohorts and scores in parallel (`asyncio.gather`). No wall-clock latency improvement in this demo, but the pattern scales — 100 candidates will parallelize better than 5.
 
-Happy hiring.
+**Atomic writes**: MCP state layer uses tmp file + os.replace to ensure no partial writes if a process dies mid-save. Safe for concurrent runs (rare, but handled).
+
+---
+
+## Testing
+
+```bash
+# Full test: two runs that read/write shared state
+python3 example_run.py && python3 example_run.py
+
+# Inspect state
+python3 backend/mcp_server.py get_signal_hierarchy staff-ml-engineer
+
+# Check benchmarks
+cat MEASURED_BENCHMARKS.json
+```
+
+---
+
+## Limitations
+
+- **No real evidence gathering yet** — Evidence is mocked (returns JSON structure, not real search results). Ready for Playwright/Firecrawl wiring.
+- **No interview feedback loop** — Tier assignments act as proxy for hire/reject. Real system needs actual hiring outcomes.
+- **No external APIs** — Market intelligence (salary, competitor hiring) not implemented. Signal hierarchy learns only from tier data.
+- **Linear, not parallel steps** — Steps run sequentially, though within Step 1 the cohorts do parallelize. Full async pipeline not yet built.
+
+---
+
+## Architecture Diagram
+
+See `backend/autonomous-coordinator.md` for full orchestration spec. See `backend/mcp_server.md` for the 10-tool vision (4 implemented, 6 planned).
