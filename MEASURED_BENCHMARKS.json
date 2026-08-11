@@ -1,0 +1,19 @@
+{
+  "run_date": "2026-08-11T08:13:12.226011",
+  "candidates_in": 5,
+  "early_exit": false,
+  "candidates_out": 5,
+  "total_tokens": 22893,
+  "api_calls": 20,
+  "cache_hit_rate": 0.0,
+  "tokens_by_step": {
+    "batch_runner_cohort_0": 1151,
+    "batch_runner_cohort_1": 1150,
+    "batch_runner_cohort_4": 1151,
+    "batch_runner_cohort_2": 1163,
+    "batch_runner_cohort_3": 1159,
+    "step_0_evidence": 1608,
+    "step_2_variants": 6003,
+    "step_3_narratives": 9508
+  }
+}

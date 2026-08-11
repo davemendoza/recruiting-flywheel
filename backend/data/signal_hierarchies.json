@@ -1,0 +1,36 @@
+{
+  "staff-ml-engineer": {
+    "role_family": "staff-ml-engineer",
+    "updated_at": "2026-08-11T08:13:12.224657+00:00",
+    "sample_size": 10,
+    "confidence": 0.5,
+    "signals": [
+      {
+        "signal_name": "active_github",
+        "predictive_power": 0.6,
+        "success_rate": 0.8,
+        "failure_rate": 0.2,
+        "sample_count": 10,
+        "hire_count": 8
+      },
+      {
+        "signal_name": "frontier_lab_experience",
+        "predictive_power": 0.6,
+        "success_rate": 0.8,
+        "failure_rate": 0.2,
+        "sample_count": 10,
+        "hire_count": 8
+      },
+      {
+        "signal_name": "warm_intro_path",
+        "predictive_power": 0.6,
+        "success_rate": 0.8,
+        "failure_rate": 0.2,
+        "sample_count": 10,
+        "hire_count": 8
+      }
+    ],
+    "weak_signals": [],
+    "risk_signals": []
+  }
+}

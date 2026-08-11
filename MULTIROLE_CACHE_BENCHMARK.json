@@ -1,0 +1,50 @@
+{
+  "run_date": "2026-08-10T22:56:19.817191",
+  "candidates": 5,
+  "roles": [
+    "Staff ML Engineer \u2014 Training Infrastructure",
+    "Applied Research Engineer \u2014 Post-training",
+    "ML Platform / Systems Engineer"
+  ],
+  "shared_run": {
+    "total_tokens": 14447,
+    "api_calls": 25,
+    "cache_hit_rate": 0.0,
+    "tokens_by_step": {
+      "batch_runner_cohort_3": 265,
+      "batch_runner_cohort_0": 267,
+      "batch_runner_cohort_1": 263,
+      "batch_runner_cohort_2": 277,
+      "batch_runner_cohort_4": 276,
+      "step_0_evidence": 2992,
+      "step_score_Staff ML Engineer \u2014 Training Infrastructure": 3375,
+      "step_score_Applied Research Engineer \u2014 Post-training": 3377,
+      "step_score_ML Platform / Systems Engineer": 3355
+    }
+  },
+  "separate_runs": [
+    {
+      "role": "Staff ML Engineer \u2014 Training Infrastructure",
+      "total_tokens": 8064,
+      "api_calls": 15,
+      "cache_hit_rate": 0.0
+    },
+    {
+      "role": "Applied Research Engineer \u2014 Post-training",
+      "total_tokens": 7825,
+      "api_calls": 15,
+      "cache_hit_rate": 0.0
+    },
+    {
+      "role": "ML Platform / Systems Engineer",
+      "total_tokens": 7866,
+      "api_calls": 15,
+      "cache_hit_rate": 0.0
+    }
+  ],
+  "separate_total_tokens": 23755,
+  "separate_total_calls": 45,
+  "tokens_saved_vs_separate": 9308,
+  "pct_saved_vs_separate": 39.2,
+  "note": "tokens_saved conflates two effects: (1) not re-gathering evidence 3x (batch-rank + evidence-gather done once instead of 3x), and (2) actual prompt-cache reads on the scoring calls. shared_run's cache_hit_rate isolates effect (2) specifically."
+}

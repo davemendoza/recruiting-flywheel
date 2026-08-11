@@ -1,0 +1,144 @@
+{
+  "staff-ml-engineer": [
+    {
+      "decision_id": "d98197e3-3f5e-4829-b574-2c2c843d3689",
+      "candidate_name": "Eve Wilson",
+      "role_family": "staff-ml-engineer",
+      "decision": "hire",
+      "reason": "Principal Engineer at Mistral (frontier lab, Signal 3 confirmed). Title directly matches LLM training infra focus. GitHub handle present \u2014 commit history and repo relevance unverified but handle exists for review. No paper/patent data surfaced from provided profile (Signal 1 unconfirmed). Warm-intro path via Mistral co-authors or collaborators plausible given lab size and research culture \u2014 check co-authors on any Mistral technical reports. Primary unknown is Signal 1 and 2 depth; if papers exist, score moves to 93+.",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T02:53:29.122344+00:00"
+    },
+    {
+      "decision_id": "5b895324-f751-4b13-ad5c-8d85782df184",
+      "candidate_name": "Alice Chen",
+      "role_family": "staff-ml-engineer",
+      "decision": "hire",
+      "reason": "Strong signal on criterion 3 (Anthropic = frontier lab, direct match). Title aligns with Staff ML Engineer target. GitHub and papers not yet verified \u2014 score would increase to 90+ if active commits on LLM infra repos or published work confirmed. Warm-intro path likely via Anthropic network; check co-author graph if any papers surface. Priority outreach candidate pending enrichment.",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T02:53:29.128830+00:00"
+    },
+    {
+      "decision_id": "e702a262-df82-41ff-aea9-1a25e66deffa",
+      "candidate_name": "Bob Smith",
+      "role_family": "staff-ml-engineer",
+      "decision": "hire",
+      "reason": "Signal 3 confirmed (OpenAI employment). Signal 1, 2, 4 unverified from provided data \u2014 no papers, patents, or GitHub activity confirmed. Title is Senior vs Staff/Principal, slight level gap. Score reflects lab pedigree with incomplete signal picture; recommend GitHub and publications check before outreach.",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T02:53:29.154112+00:00"
+    },
+    {
+      "decision_id": "ec0697bd-9199-4152-8a40-95bc89a046c0",
+      "candidate_name": "David Lee",
+      "role_family": "staff-ml-engineer",
+      "decision": "reject",
+      "reason": "Meta AI employment satisfies signal 3 (frontier lab). Title is Applied Scientist, not Staff/Principal ML Engineer, which is a level and role-type mismatch against the target. GitHub handle provided but commit history and repo relevance unverified \u2014 signal 2 unconfirmed. No papers or patents surfaced from available data \u2014 signal 1 unconfirmed. No warm-intro path identified \u2014 signal 4 unconfirmed. Score reflects confirmed frontier-lab affiliation only; could move to STRONG if GitHub shows active LLM infra commits or papers are found via co-author search.",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T02:53:29.173676+00:00"
+    },
+    {
+      "decision_id": "7c00b9b2-2e47-40cd-8cf8-ddaca5b5e5dc",
+      "candidate_name": "Carol Johnson",
+      "role_family": "staff-ml-engineer",
+      "decision": "reject",
+      "reason": "Title and company (Thinking Machines Lab) suggest frontier-lab adjacency and ML infra focus, which aligns with Signal 3 and the role target. However, no confirmed publications/patents (Signal 1), GitHub activity unverified (Signal 2), and warm-intro path unknown (Signal 4). 'Thinking Machines Lab' is ambiguous \u2014 could be a frontier lab or a smaller shop; needs verification. Score reflects upside potential if company is legitimate frontier-lab and GitHub is active, but insufficient confirmed signals to place higher. Recommend: verify company tier, pull GitHub commit history on caroljohnson, check co-author graph before advancing.",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T02:53:29.196019+00:00"
+    },
+    {
+      "decision_id": "ed05aa82-9fe9-45c7-af63-56c02b440dd7",
+      "candidate_name": "Alice Chen",
+      "role_family": "staff-ml-engineer",
+      "decision": "hire",
+      "reason": "Strong match: Staff ML Engineer title at Anthropic (frontier lab) hits frontier_lab_experience signal directly. GitHub handle present (active_github signal pending verification). No warm intro path confirmed. Signal hierarchy confidence is low (0.25, n=5) so score carries uncertainty. Top of funnel priority; verify GitHub activity and probe for intro path before outreach.",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T08:13:12.210623+00:00"
+    },
+    {
+      "decision_id": "dcb50ca6-3b78-46d9-92e1-7190b601ea99",
+      "candidate_name": "Bob Smith",
+      "role_family": "staff-ml-engineer",
+      "decision": "hire",
+      "reason": "Frontier lab experience at OpenAI is a strong signal match. Senior vs Staff/Principal is a level gap to probe. GitHub activity unverified from handle alone. No warm intro path indicated. Three signals present in hierarchy each at 0.1 predictive power with low confidence (n=5); score reflects positive signal alignment tempered by seniority question and thin hierarchy confidence.",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T08:13:12.219116+00:00"
+    },
+    {
+      "decision_id": "e63fb09a-0eaf-4af1-998f-ee370fa89e21",
+      "candidate_name": "Eve Wilson",
+      "role_family": "staff-ml-engineer",
+      "decision": "hire",
+      "reason": "Principal Engineer at Mistral (frontier lab) directly hits frontier_lab_experience signal. Title 'LLM Training' is exact match for search strategy. GitHub handle present \u2014 active_github signal pending verification. No warm intro path identified. Strong role-title-company alignment elevates confidence despite low overall signal hierarchy confidence (0.25).",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T08:13:12.220675+00:00"
+    },
+    {
+      "decision_id": "95186879-d1ee-4e33-a97a-b902f111559f",
+      "candidate_name": "Carol Johnson",
+      "role_family": "staff-ml-engineer",
+      "decision": "hire",
+      "reason": "Frontier lab experience confirmed (Thinking Machines Lab hits frontier_lab_experience signal). GitHub handle present but activity unverified \u2014 active_github signal partially credited. No warm intro path detected. Low-confidence hierarchy (0.25, n=5) limits score precision. Strong fit for search strategy given LLM infra role at frontier-adjacent org; recommend manual GitHub audit and intro path check before outreach.",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T08:13:12.222185+00:00"
+    },
+    {
+      "decision_id": "d2cd73f0-f64c-4a3b-ba02-fcc4f76404c5",
+      "candidate_name": "David Lee",
+      "role_family": "staff-ml-engineer",
+      "decision": "hire",
+      "reason": "Applied Scientist at Meta AI hits frontier_lab_experience signal (Meta AI qualifies as frontier lab). GitHub handle present but unverified activity \u2014 active_github signal partially credited. No warm_intro_path data available. Title is Applied Scientist vs Staff/Principal ML Engineer target \u2014 level and infra focus unconfirmed, slight downgrade. Overall solid frontier-lab pedigree warrants HM consideration pending level verification.",
+      "signals_present": [
+        "active_github",
+        "frontier_lab_experience",
+        "warm_intro_path"
+      ],
+      "prediction_accuracy": null,
+      "recorded_at": "2026-08-11T08:13:12.223784+00:00"
+    }
+  ]
+}
