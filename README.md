@@ -37,6 +37,36 @@ From MEASURED_BENCHMARKS.json (2-run loop, 5 candidates per run):
 | Channel variants cost | 6,003 tokens (26%) |
 | Candidate narratives cost | 9,508 tokens (42%) |
 
+---
+
+## Cost Implications
+
+This is an API-driven tool. Costs scale with candidate volume.
+
+**Single-role pipeline (5 core steps tested):** ~22.8k tokens, ~$0.08–0.12 per run
+
+**Full-stack pipeline (all 12 skills planned):** ~35–40k tokens estimated, ~$0.15–0.25 per run
+
+### Cost per Candidate Volume
+
+| Scale | Cost |
+|-------|------|
+| 5 candidates | $0.15–0.25 |
+| 50 candidates | $1.50–2.50 |
+| 500 candidates | $15–25 |
+| 5,000 candidates | $150–250 |
+
+### Important Notes
+
+- The "39.2% token savings" claim applies **only** to multi-role runs where evidence is shared across 3+ roles. Single-role runs see **no savings**.
+- Caching (mentioned in development) does not activate at current evidence block sizes.
+
+### Bottom Line
+
+Hermes is cheaper than hiring a human recruiter at volume, but more expensive than simpler Boolean search. Use this if the workflow value (learned hiring signals, narrative generation, outreach variants, decision tracking) justifies the API cost for your hiring scale.
+
+---
+
 ### Fully Implemented
 - `gather_evidence()` — passes full candidate record (not just name) to ground evidence in real data
 - `batch_runner_parallel()` — async cohort scoring with signal hierarchy
