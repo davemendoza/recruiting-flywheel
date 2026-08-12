@@ -1,3 +1,13 @@
+---
+name: layer-4-orchestration/offer-dynamics-calculator
+description: >
+  Predict offer acceptance probability and calculate the optimal offer to
+  maximize acceptance without overpaying. Trigger on: "will they accept this
+  offer", "what should we offer", "avoid a bidding war", or before making any offer.
+tools: Read, Write
+user_invocable: true
+---
+
 # Offer Dynamics Calculator
 
 **Purpose**: Predict offer acceptance rate and calculate optimal offer to maximize acceptance without overpaying.

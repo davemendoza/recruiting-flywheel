@@ -1,3 +1,14 @@
+---
+name: layer-3-engagement-intelligence/channel-variant-generator
+description: >
+  Generate outreach variants tailored to each channel (LinkedIn, email, X,
+  phone, InMail) for the same candidate, predicting response rate per channel
+  per person. Trigger on: "write outreach for this candidate", "generate
+  channel variants", or after screening candidates, before outreach goes out.
+tools: Read, Write
+user_invocable: true
+---
+
 # Channel-Specific Variant Generator
 
 **Purpose**: Generate outreach variants optimized for each channel (LinkedIn, Email, X, Phone).

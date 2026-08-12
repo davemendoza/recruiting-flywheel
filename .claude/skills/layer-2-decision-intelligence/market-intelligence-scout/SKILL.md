@@ -1,3 +1,14 @@
+---
+name: layer-2-decision-intelligence/market-intelligence-scout
+description: >
+  Analyze market conditions for a role and predict hiring difficulty, timeline,
+  and offer requirements. Trigger on: "what's the market like for this role",
+  "how hard will this be to fill", "competitor hiring analysis", or at the start
+  of hiring to set realistic expectations before committing to a timeline.
+tools: Read, Write, WebSearch
+user_invocable: true
+---
+
 # Market Intelligence Scout
 
 **Purpose**: Analyze market conditions for a role and predict hiring difficulty, timeline, and offer requirements.

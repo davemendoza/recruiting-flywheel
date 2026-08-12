@@ -1,3 +1,14 @@
+---
+name: layer-2-decision-intelligence/autonomous-batch-runner
+description: >
+  Run an unsupervised sourcing cycle end to end: search, enrich, score, rank,
+  and flag top candidates without manual handoff between steps. Trigger on:
+  "run a batch sourcing pass", "score these candidates", "chain search and
+  scoring together", or when you have a sourcing volume too large to review manually.
+tools: Read, Write, Bash
+user_invocable: true
+---
+
 # Autonomous Batch Runner
 
 **Purpose**: Run unsupervised sourcing cycle: search → enrich → score → rank → flag.

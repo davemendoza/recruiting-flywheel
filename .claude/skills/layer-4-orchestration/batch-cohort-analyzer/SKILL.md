@@ -1,3 +1,14 @@
+---
+name: layer-4-orchestration/batch-cohort-analyzer
+description: >
+  Identify patterns across all sourced candidates — which universities,
+  companies, titles, or channels over-index in your actual hires. Trigger on:
+  "analyze patterns across our hires", "which channels actually convert", or
+  after hiring multiple people, to discover what actually works at your company.
+tools: Read, Write
+user_invocable: true
+---
+
 # Batch Cohort Analyzer
 
 **Purpose**: Identify patterns across all sourced candidates to inform future sourcing strategy.

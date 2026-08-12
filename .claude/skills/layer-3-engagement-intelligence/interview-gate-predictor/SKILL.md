@@ -1,3 +1,14 @@
+---
+name: layer-3-engagement-intelligence/interview-gate-predictor
+description: >
+  Predict which candidates are likely to fail each interview stage and flag
+  risks before scheduling, with suggested pre-screening questions. Trigger on:
+  "will this candidate pass technical", "flag interview risks", or before
+  scheduling any interview.
+tools: Read, Write
+user_invocable: true
+---
+
 # Interview Gate Predictor
 
 **Purpose**: Predict which candidates will pass each interview stage. Flag risks before scheduling.

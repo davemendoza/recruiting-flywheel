@@ -1,3 +1,14 @@
+---
+name: layer-4-orchestration/hiring-velocity-accelerator
+description: >
+  Predict whether a hiring strategy will hit your timeline and budget, and
+  surface speed-vs-quality trade-offs and acceleration levers. Trigger on:
+  "will this strategy hit my deadline", "speed up this hire", "what's the
+  bottleneck", or after choosing a sourcing strategy, to validate feasibility.
+tools: Read, Write
+user_invocable: true
+---
+
 # Hiring Velocity Accelerator
 
 **Purpose**: Predict if your hiring strategy will hit your timeline and budget. Identify speed vs quality trade-offs.

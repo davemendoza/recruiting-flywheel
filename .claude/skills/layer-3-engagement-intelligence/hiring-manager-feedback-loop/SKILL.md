@@ -1,3 +1,14 @@
+---
+name: layer-3-engagement-intelligence/hiring-manager-feedback-loop
+description: >
+  Capture hire outcomes (offer accepted/declined, hire performed/retained) and
+  feed that data back into Signal Hierarchy, Hiring Motion Effectiveness, and
+  Channel Performance. Trigger on: "capture what we learned from this hire",
+  "log this hiring decision", or after every hire outcome, good or bad.
+tools: Read, Write
+user_invocable: true
+---
+
 # Hiring Manager Feedback Loop
 
 **Purpose**: Capture hire outcomes and feed data back into Signal Hierarchy, Motion Effectiveness, and Channel Performance.

@@ -1,3 +1,14 @@
+---
+name: layer-4-orchestration/sourcing-strategy-optimizer
+description: >
+  Recommend optimal sourcing channel priority and sequence based on role
+  difficulty, market saturation, your past win rates, and timeline. Trigger
+  on: "which channels should I prioritize", "optimize sourcing strategy", or
+  at the start of hiring and whenever market conditions change.
+tools: Read, Write
+user_invocable: true
+---
+
 # Sourcing Strategy Optimizer
 
 **Purpose**: Recommend optimal channel priorities and sequence based on role, market, and your history.

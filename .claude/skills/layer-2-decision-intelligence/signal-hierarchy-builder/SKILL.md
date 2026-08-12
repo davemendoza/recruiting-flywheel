@@ -1,3 +1,15 @@
+---
+name: layer-2-decision-intelligence/signal-hierarchy-builder
+description: >
+  Learn what signals actually predict success in YOUR hires, not generic
+  assumptions. Builds a custom, weighted signal hierarchy from historical
+  hiring data and updates it after every hire. Trigger on: "what signals
+  predict our hires", "build a signal hierarchy", "why did we hire this
+  person", or after every hire to capture what mattered.
+tools: Read, Write
+user_invocable: true
+---
+
 # Signal Hierarchy Builder
 
 **Purpose**: Learn what signals actually predict success in YOUR hires, not generic assumptions.

@@ -1,3 +1,14 @@
+---
+name: layer-2-decision-intelligence/hiring-motion-selector
+description: >
+  Choose the optimal hiring motion (direct hire, contract, advisor, or hybrid)
+  based on your constraints and historical win rates. Trigger on: "what hiring
+  motion should I use", "direct hire or contract", "how should I approach this
+  hire", or at the start of any new hiring need before sourcing begins.
+tools: Read, Write
+user_invocable: true
+---
+
 # Hiring Motion Selector
 
 **Purpose**: Choose the optimal hiring motion (direct hire, contract, advisor, etc.) based on your constraints and historical win rates.

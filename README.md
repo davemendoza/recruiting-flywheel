@@ -2,7 +2,7 @@
 
 **AI-powered recruiting orchestrator** — ranks candidates, generates channel-specific outreach, builds career narratives, and learns from hiring decisions.
 
-**Status**: All 12 roadmap skills (Layers 2-4) exist as `.claude/skills/` SKILL.md files. Of those, 6 orchestrator functions are coded and tested end-to-end in `hermes_v2_orchestrator.py` with measured token/API-call data. Layer 1 (4 skills) has no SKILL.md files yet.
+**Status**: All 16 roadmap skills (Layers 1-4) exist as `.claude/skills/` SKILL.md files with valid frontmatter (loadable by Claude Code/Cowork). Of those, 6 orchestrator functions are coded and tested end-to-end in `hermes_v2_orchestrator.py` with measured token/API-call data; the other 10 have skill specs but no wired orchestrator code yet.
 
 ## What's Implemented
 
@@ -45,7 +45,7 @@ This is an API-driven tool. Costs scale with candidate volume.
 
 **Single-role pipeline (5 core steps tested):** ~22.8k tokens, ~$0.08–0.12 per run
 
-**Full-stack pipeline (all 12 skills planned):** ~35–40k tokens estimated, ~$0.15–0.25 per run
+**Full-stack pipeline (all 16 skills planned):** ~35–40k tokens estimated, ~$0.15–0.25 per run
 
 ### Cost per Candidate Volume
 
@@ -67,14 +67,16 @@ Hermes is cheaper than hiring a human recruiter at volume, but more expensive th
 
 ---
 
-### SKILL.md Files — 12 of 16 roadmap skills written
+### SKILL.md Files — 16 of 16 roadmap skills written
 
-All 12 exist today under `.claude/skills/` (confirmed on disk and pushed to `origin/main`):
+All 16 exist under `.claude/skills/`, each with valid YAML frontmatter (`name:`, `description:`) confirmed by a parser check, matching the format Claude Code/Cowork requires to register a skill as invocable:
 
-- **Layer 1 (4 skills) — NOT built**: Job Requirement Analysis, ICP Builder, Job Seller, Sourcing Strategy Generator
+- **Layer 1 (4 skills) — all 4 built**: Job Requirement Analysis, ICP Builder, Job Seller, Sourcing Strategy Generator
 - **Layer 2 (4 skills) — all 4 built**: Hiring Motion Selector, Market Intelligence Scout, Signal Hierarchy Builder, Autonomous Batch Runner
 - **Layer 3 (4 skills) — all 4 built**: Channel-Specific Variant Generator, Interview Gate Predictor, Candidate Narrative Builder, Hiring Manager Feedback Loop
 - **Layer 4 (4 skills) — all 4 built**: Sourcing Strategy Optimizer, Hiring Velocity Accelerator, Batch Cohort Analyzer, Offer Dynamics Calculator
+
+Separately, `.claude/skills/foundational/` and `.claude/skills/uncommon/` contain 12 technical spec docs for the orchestrator implementation (INPUT/OUTPUT/PROCESS format, no frontmatter) — these are not Claude Skills themselves, they document `hermes_v2_orchestrator.py`.
 
 ### Orchestrator Code — Tested with Real API Calls
 

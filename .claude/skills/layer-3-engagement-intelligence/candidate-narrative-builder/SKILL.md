@@ -1,3 +1,14 @@
+---
+name: layer-3-engagement-intelligence/candidate-narrative-builder
+description: >
+  Create the story interviewers need about each candidate — trajectory, fit
+  hypothesis, risk profile, and validation questions — beyond a rubric score.
+  Trigger on: "build a narrative for this candidate", "what should interviewers
+  know before talking to them", or after screening, before interviews are scheduled.
+tools: Read, Write
+user_invocable: true
+---
+
 # Candidate Narrative Builder
 
 **Purpose**: Create the story interviewers need about each candidate, beyond just a score.
