@@ -78,6 +78,45 @@ All 16 exist under `.claude/skills/`, each with valid YAML frontmatter (`name:`,
 
 Separately, `.claude/skills/foundational/` and `.claude/skills/uncommon/` contain 12 technical spec docs for the orchestrator implementation (INPUT/OUTPUT/PROCESS format, no frontmatter) — these are not Claude Skills themselves, they document `hermes_v2_orchestrator.py`.
 
+### Why Layer 1 Isn't Michal Juhas's Original Skills
+
+Layer 1 (Job Requirement Analysis, ICP Builder, Job Seller, Sourcing Strategy
+Generator) is built on Michal Juhas's [recruiting-skills](https://github.com/michaljuhas/recruiting-skills)
+foundation, but rewritten from an agency lens to an in-house Talent Acquisition
+lens. The pattern in most public recruiting-AI content — repos and creator
+tutorials alike — optimizes for a single transaction: one req, one placement,
+one fee. In-house TA carries obligations an agency doesn't, and generic
+content routinely skips them. Specific changes, not just rephrasing:
+
+- **Job Requirement Analysis**: 18 → 22 dimensions. Added internal level
+  mapping (against your own leveling framework, not a market-rate guess),
+  a pay-transparency law trigger check (CO/NY/CA/WA legally require salary
+  range disclosure — this is a binding employer obligation, not a courtesy),
+  internal pay-equity banding against current employees, backfill vs.
+  net-new classification, headcount approval status, and a named budget owner.
+- **ICP Builder**: renamed clearly as *Ideal Candidate Profile* (not the
+  sales "Ideal Customer Profile" the acronym usually means) and rebuilt to
+  check Signal Hierarchy Builder *before* drafting a rubric from scratch —
+  most public versions rebuild the rubric cold every time and throw away
+  your own hiring history. Added a mandatory panel-calibration step (a
+  rubric only one recruiter understands isn't a rubric) and a pay-equity check.
+- **Job Seller**: added a pay-transparency compliance gate that blocks the
+  ad from being finalized if a legally required salary range is unresolved,
+  an employer brand/EVP consistency check, and internal referral surfacing
+  before external outreach — a warm channel agencies don't have and most
+  content ignores.
+- **Sourcing Strategy Generator**: added a mandatory Step 0 —
+  mine your own ATS/past pipeline against the current rubric *before* any
+  external search (this project's `silver-medalist-recovery` skill puts
+  past-pipeline hires at roughly 46% — treated here as the highest-ROI step,
+  not an afterthought), an internal mobility policy check, and cross-req
+  dedup so the same candidate isn't messaged by two recruiters at once for
+  competing internal roles.
+
+This is the same evidence-first, fail-closed thinking behind the SIP/TIP side
+of this project — no score without evidence, no claim without a way to check
+it, no generic rubric standing in for your own data once you have some.
+
 ### Orchestrator Code — Tested with Real API Calls
 
 A SKILL.md file is a spec; these 6 functions in `hermes_v2_orchestrator.py` are the wired, tested implementation behind a subset of the skills above (measured data below is from these, not from the untested skill specs):
