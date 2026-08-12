@@ -2,7 +2,7 @@
 
 **AI-powered recruiting orchestrator** — ranks candidates, generates channel-specific outreach, builds career narratives, and learns from hiring decisions.
 
-**Status**: 5 core steps implemented and tested. 12 planned skills not yet built. Persistent signal hierarchy with measured performance on real API calls.
+**Status**: All 12 roadmap skills (Layers 2-4) exist as `.claude/skills/` SKILL.md files. Of those, 6 orchestrator functions are coded and tested end-to-end in `hermes_v2_orchestrator.py` with measured token/API-call data. Layer 1 (4 skills) has no SKILL.md files yet.
 
 ## What's Implemented
 
@@ -67,23 +67,28 @@ Hermes is cheaper than hiring a human recruiter at volume, but more expensive th
 
 ---
 
-### Fully Implemented
+### SKILL.md Files — 12 of 16 roadmap skills written
+
+All 12 exist today under `.claude/skills/` (confirmed on disk and pushed to `origin/main`):
+
+- **Layer 1 (4 skills) — NOT built**: Job Requirement Analysis, ICP Builder, Job Seller, Sourcing Strategy Generator
+- **Layer 2 (4 skills) — all 4 built**: Hiring Motion Selector, Market Intelligence Scout, Signal Hierarchy Builder, Autonomous Batch Runner
+- **Layer 3 (4 skills) — all 4 built**: Channel-Specific Variant Generator, Interview Gate Predictor, Candidate Narrative Builder, Hiring Manager Feedback Loop
+- **Layer 4 (4 skills) — all 4 built**: Sourcing Strategy Optimizer, Hiring Velocity Accelerator, Batch Cohort Analyzer, Offer Dynamics Calculator
+
+### Orchestrator Code — Tested with Real API Calls
+
+A SKILL.md file is a spec; these 6 functions in `hermes_v2_orchestrator.py` are the wired, tested implementation behind a subset of the skills above (measured data below is from these, not from the untested skill specs):
+
 - `gather_evidence()` — passes full candidate record (not just name) to ground evidence in real data
-- `batch_runner_parallel()` — async cohort scoring with signal hierarchy
-- `step_2_channel_variants()` — 6-variant outreach generator
-- `step_3_narratives()` — career story + risk + validation questions
+- `batch_runner_parallel()` — async cohort scoring with signal hierarchy (implements Autonomous Batch Runner)
+- `step_2_channel_variants()` — 6-variant outreach generator (implements Channel-Specific Variant Generator)
+- `step_3_narratives()` — career story + risk + validation questions (implements Candidate Narrative Builder)
 - `signal_hierarchy_builder()` — learns from hire/reject decisions, updates with each run
 - `_record_outcomes()` — writes tier-derived decisions back to MCP for signal learning
 - MCP persistent storage layer — 4 tools (get_signal_hierarchy, record_hiring_decision, get_playbook, update_playbook) with atomic JSON writes
 
-### Not Yet Implemented (12 Planned Skills)
-
-The roadmap describes 12 skills split into 4 layers. **None are currently built as .claude/skills files.**
-
-- **Layer 1 (4 skills)**: Job Requirement Analysis, ICP Builder, Job Seller, Sourcing Strategy Generator
-- **Layer 2 (4 skills)**: Hiring Motion Selector, Market Intelligence Scout, ~~Signal Hierarchy Builder~~ ✓, ~~Autonomous Batch Runner~~ ✓
-- **Layer 3 (2 skills)**: ~~Channel-Specific Variant Generator~~ ✓, Interview Gate Predictor, ~~Candidate Narrative Builder~~ ✓, Hiring Manager Feedback Loop
-- **Layer 4 (4 skills)**: Sourcing Strategy Optimizer, Hiring Velocity Accelerator, Batch Cohort Analyzer, Offer Dynamics Calculator
+**Not yet wired to tested code**: Hiring Motion Selector, Market Intelligence Scout, Interview Gate Predictor, Hiring Manager Feedback Loop, and all 4 Layer 4 skills — their SKILL.md specs exist, but there's no orchestrator function behind them yet and no measured performance data for them.
 
 ---
 
