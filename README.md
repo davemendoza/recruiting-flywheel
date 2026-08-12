@@ -78,6 +78,34 @@ All 16 exist under `.claude/skills/`, each with valid YAML frontmatter (`name:`,
 
 Separately, `.claude/skills/foundational/` and `.claude/skills/uncommon/` contain 12 technical spec docs for the orchestrator implementation (INPUT/OUTPUT/PROCESS format, no frontmatter) — these are not Claude Skills themselves, they document `hermes_v2_orchestrator.py`.
 
+### All 16 Skills — What Each Does and What Changed
+
+Being precise here: **only the 4 Layer 1 skills got a content upgrade.** The
+12 Layer 2-4 skills got a bug fix (missing YAML frontmatter, which meant they
+weren't loadable at all) — their content is unchanged from the original spec.
+
+| # | Skill | Layer | What It Does | Upgrade Applied |
+|---|---|---|---|---|
+| 1 | Job Requirement Analysis | 1 | Turns a JD or hiring manager conversation into a structured requirement object every downstream skill consumes | **Content upgrade**: 18→22 dimensions — added internal level mapping, pay-transparency law trigger (CO/NY/CA/WA), internal pay-equity band, backfill/net-new, headcount approval, budget owner |
+| 2 | ICP Builder (Ideal Candidate Profile) | 1 | Converts must-haves/nice-to-haves into a weighted, scoreable candidate rubric | **Content upgrade**: clarified naming vs. sales "ICP"; checks Signal Hierarchy before building cold; added panel calibration + pay-equity check |
+| 3 | Job Seller | 1 | Rewrites the job ad to sell the role and generates outreach hooks | **Content upgrade**: added pay-transparency compliance gate (blocks ad if range disclosure required and missing), EVP consistency check, internal referral surfacing |
+| 4 | Sourcing Strategy Generator | 1 | Builds the channel plan — Boolean strings, X-ray patterns, feeder lists | **Content upgrade**: added mandatory Step 0 (mine internal pipeline before external search), internal mobility check, cross-req dedup |
+| 5 | Hiring Motion Selector | 2 | Chooses direct hire / contract / advisor based on constraints and past win rates | Frontmatter fix only — content unchanged |
+| 6 | Market Intelligence Scout | 2 | Predicts hiring difficulty, timeline, and offer requirements from market conditions | Frontmatter fix only — content unchanged |
+| 7 | Signal Hierarchy Builder | 2 | Learns which signals actually predict success in your hires, updates after every hire | Frontmatter fix only — content unchanged |
+| 8 | Autonomous Batch Runner | 2 | Unsupervised search → enrich → score → rank → flag cycle | Frontmatter fix only — content unchanged |
+| 9 | Channel-Specific Variant Generator | 3 | Generates outreach variants per channel (LinkedIn, email, X, phone, InMail) | Frontmatter fix only — content unchanged |
+| 10 | Interview Gate Predictor | 3 | Predicts which candidates will fail an interview stage, flags risk before scheduling | Frontmatter fix only — content unchanged |
+| 11 | Candidate Narrative Builder | 3 | Builds the trajectory/fit/risk story interviewers need beyond a rubric score | Frontmatter fix only — content unchanged |
+| 12 | Hiring Manager Feedback Loop | 3 | Captures hire outcomes and feeds them back into Signal Hierarchy and Channel Performance | Frontmatter fix only — content unchanged |
+| 13 | Sourcing Strategy Optimizer | 4 | Recommends channel priority/sequence from role difficulty, market, and past win rates | Frontmatter fix only — content unchanged |
+| 14 | Hiring Velocity Accelerator | 4 | Predicts timeline/budget feasibility and speed-vs-quality trade-offs | Frontmatter fix only — content unchanged |
+| 15 | Batch Cohort Analyzer | 4 | Finds patterns across all sourced candidates — which sources actually convert to hires | Frontmatter fix only — content unchanged |
+| 16 | Offer Dynamics Calculator | 4 | Predicts offer acceptance probability and calculates the optimal offer | Frontmatter fix only — content unchanged |
+
+Layers 2-4 are candidates for the same TA-specific upgrade pass Layer 1 got —
+not yet done, tracked as open work rather than claimed as complete.
+
 ### Why Layer 1 Isn't Michal Juhas's Original Skills
 
 Layer 1 (Job Requirement Analysis, ICP Builder, Job Seller, Sourcing Strategy
