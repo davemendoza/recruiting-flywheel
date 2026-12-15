@@ -27,6 +27,7 @@ import sys
 from datetime import datetime
 
 DEFAULT_THRESHOLD = 24000
+SECOND_THRESHOLD = 40000
 TRANSCRIPT_ROOT = os.path.expanduser("~/.claude/projects")
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 HANDOFF_PATH = os.path.join(REPO_ROOT, "handoff", "transition_prompt.md")
@@ -160,13 +161,31 @@ def run_table(args):
     return 0
 
 
+REMINDER_STATE_PATH = os.path.join(REPO_ROOT, "handoff", "reminders.json")
+
+
+def load_reminder_state():
+    try:
+        with open(REMINDER_STATE_PATH, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_reminder_state(state):
+    os.makedirs(os.path.dirname(REMINDER_STATE_PATH), exist_ok=True)
+    with open(REMINDER_STATE_PATH, "w", encoding="utf-8") as fh:
+        json.dump(state, fh, indent=2)
+
+
 def run_hook(args):
-    """Stop hook. Silent under the threshold. Over it: write the prompt and show a reminder."""
+    """Stop hook. One reminder per chat at the first limit, and a second at the higher limit."""
     try:
         payload = json.load(sys.stdin)
     except json.JSONDecodeError:
         return 0
     path = payload.get("transcript_path")
+    session_id = payload.get("session_id") or os.path.basename(path or "")
     if not path or not os.path.exists(path):
         return 0
     turns = read_turns(path)
@@ -175,10 +194,20 @@ def run_hook(args):
     value = turn_value(turns[-1][1], args.metric)
     if value < args.threshold:
         return 0
-    write_transition_prompt(path, len(turns), value, args.metric, args.threshold)
+
+    # Level 2 applies at the higher limit. Each chat gets each level at most once.
+    level = 2 if value >= args.second else 1
+    state = load_reminder_state()
+    if state.get(session_id, 0) >= level:
+        return 0
+    state[session_id] = level
+    save_reminder_state(state)
+
+    limit = args.second if level == 2 else args.threshold
+    write_transition_prompt(path, len(turns), value, args.metric, limit)
     message = (
         f"This chat is long: the last turn used {value:,} {args.metric} tokens "
-        f"(limit {args.threshold:,}). Consider starting a new chat. "
+        f"(limit {limit:,}). Consider starting a new chat. "
         f"A transition prompt is ready at {HANDOFF_PATH}."
     )
     print(json.dumps({"systemMessage": message}))
@@ -189,6 +218,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("transcript", nargs="?", help="Path to a session .jsonl file")
     parser.add_argument("--threshold", type=int, default=DEFAULT_THRESHOLD)
+    parser.add_argument("--second", type=int, default=SECOND_THRESHOLD, help="Second, higher reminder level")
     parser.add_argument("--metric", choices=["new", "context"], default="new")
     parser.add_argument("--last", type=int, default=0, help="Show only the last N turns")
     parser.add_argument("--repo", default=REPO_ROOT, help="Repo path used to find the newest transcript")
